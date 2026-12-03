@@ -3602,6 +3602,7 @@ bool IsFriendlyFireCandidate( CBaseMonster *pShooter, CBaseEntity *pMember )
 #define MOVE_TALL_MONSTER		96		// taller monsters start the probe higher
 #define MOVE_TALL_MARGIN		16
 #define MOVE_HEAD_MARGIN		8		// a walker whose head would be under water stops
+#define MOVE_CONTENTS_MASK		(~2)
 #define CHASE_DIR_DEADZONE		10		// goal offsets below this need no turn on that axis
 #define CHASE_DIR_NONE			-1
 
@@ -3624,10 +3625,10 @@ bool SV_movestep( edict_t *ent, Vector vecMove, bool relink, edict_t *pentTarget
 		Vector vecFeet = tr.vecEndPos + Vector( 0, 0, ent->v.mins.z + 1 );
 
 		// the contents are masked with ~2 here, which no engine contents value passes
-		if ( ( ent->v.flags & FL_SWIM ) && ent->v.waterlevel <= 1 && !( UTIL_PointContents( vecFeet ) & ~2 ) )
+		if ( ( ent->v.flags & FL_SWIM ) && ent->v.waterlevel <= 1 && !( UTIL_PointContents( vecFeet ) & MOVE_CONTENTS_MASK ) )
 			return false;
 
-		if ( ( ent->v.flags & FL_FLY ) && ent->v.waterlevel == 0 && ( UTIL_PointContents( vecFeet ) & ~2 ) )
+		if ( ( ent->v.flags & FL_FLY ) && ent->v.waterlevel == 0 && ( UTIL_PointContents( vecFeet ) & MOVE_CONTENTS_MASK ) )
 			return false;
 
 		if ( tr.flFraction != 1.0 )
