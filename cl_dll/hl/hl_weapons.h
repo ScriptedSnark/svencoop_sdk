@@ -584,7 +584,7 @@ public:
 
 	bool	UseDecrement( void ) { return true; }
 
-	int				m_iReloadEndAnim;	// second reload stage, played by WeaponIdle
+	int				m_iUnknown564;		// never used by the weapon code
 	int				m_iShell;
 	bool			m_fLegacyModel;
 	unsigned short	m_usFireM249Legacy;
@@ -621,7 +621,7 @@ public:
 
 	bool	UseDecrement( void ) { return true; }
 
-	int				m_iReloadEndAnim;	// second reload stage, played by WeaponIdle
+	int				m_iUnknown564;		// never used by the weapon code
 	int				m_iShell;
 	unsigned short	m_usSniper;
 };
@@ -685,8 +685,10 @@ public:
 
 	float			m_flRechargeTime;
 	float			m_flAmmoDecayTime;
+	bool			m_fPrimed;
 	unsigned short	m_usShockRifle;
 	unsigned short	m_usShockRifleBeam;
+	EHANDLE			m_hBeamSprites[4];
 	int				m_iBeam;
 	int				m_fInAttack;		// beam attack state
 	float			m_flStartAttack;
@@ -739,7 +741,7 @@ public:
 #define GLOCK_BODY_PLAIN		0
 #define GLOCK_BODY_SILENCER		1
 
-// CGlock::m_iSilencerState
+// CGlock::m_iSpecialState, silencer animation WeaponIdle still has to play
 #define GLOCK_SILENCER_NONE		0
 #define GLOCK_SILENCER_ADD		1
 #define GLOCK_SILENCER_REMOVE	2
@@ -766,7 +768,6 @@ public:
 
 	bool	UseDecrement( void ) { return true; }
 
-	int				m_iSilencerState;	// silencer animation WeaponIdle still has to play
 	int				m_iShell;
 	unsigned short	m_usFireGlock1;
 	unsigned short	m_usFireGlock2;
