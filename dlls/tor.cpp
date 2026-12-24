@@ -97,6 +97,7 @@ private:
 	EHANDLE	m_hFriends[3];
 	float	m_flNextTeleportTime;
 	CEntityHandle<CBeam>	m_hEffects[4];
+	int		m_iUnused;	// never read or written
 	int		m_iShockwave;
 	int		m_iEnergyBeam;
 
