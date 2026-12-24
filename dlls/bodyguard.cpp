@@ -280,7 +280,14 @@ int CBodyGuard::ObjectCaps( void )
 
 int CBodyGuard::ISoundMask( void )
 {
-	return 0xff;
+	return bits_SOUND_WORLD |
+			bits_SOUND_COMBAT |
+			bits_SOUND_CARCASS |
+			bits_SOUND_MEAT |
+			bits_SOUND_GARBAGE |
+			bits_SOUND_DANGER |
+			bits_SOUND_PLAYER |
+			bits_SOUND_BULLETHIT;
 }
 
 void CBodyGuard::SetPlayerAlly( bool state )

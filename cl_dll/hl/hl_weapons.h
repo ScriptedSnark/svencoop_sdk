@@ -60,7 +60,7 @@ struct weapon_data_s;
 #define WEAPON_M249				24
 #define WEAPON_M16				25
 #define WEAPON_SPORELAUNCHER	26
-#define WEAPON_EAGLE			27
+#define WEAPON_DESERT_EAGLE			27
 #define WEAPON_SHOCKRIFLE		28
 #define WEAPON_DISPLACER		29
 #define WEAPON_FLAMETHROWER		30

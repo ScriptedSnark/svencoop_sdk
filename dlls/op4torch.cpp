@@ -75,6 +75,18 @@ const char *g_TorchSentences[] = {
 	"FG_THROW", "FG_CHARGE", "FG_TAUNT"
 };
 
+enum
+{
+	TORCH_SENT_NONE = -1,
+	TORCH_SENT_GREN = 0,
+	TORCH_SENT_ALERT,
+	TORCH_SENT_MONSTER,
+	TORCH_SENT_COVER,
+	TORCH_SENT_THROW,
+	TORCH_SENT_CHARGE,
+	TORCH_SENT_TAUNT
+};
+
 Task_t tlTorchDisarm[] = {
 	{ TASK_STOP_MOVING, 0 },
 	{ TASK_TORCH_DISARM, 0 }
@@ -785,7 +797,7 @@ void CHGruntOp4Torch::Spawn( void )
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_flNextGrenadeCheck = gpGlobals->time + 1;
 	m_flNextPainTime = gpGlobals->time;
-	m_iSentence = -1;
+	m_iSentence = TORCH_SENT_NONE;
 	m_afCapability = bits_CAP_SQUAD | bits_CAP_TURN_HEAD | bits_CAP_DOORS_GROUP | bits_CAP_USE_TANK;
 	m_fEnemyEluded = FALSE;
 	m_fFirstEncounter = true;
@@ -952,12 +964,12 @@ void CHGruntOp4Torch::JustSpoke( void )
 	else
 		CSquadTalkMonster::g_talkWaitTimeEvil = gpGlobals->time + RANDOM_FLOAT( 2.5f, 3 );
 
-	m_iSentence = -1;
+	m_iSentence = TORCH_SENT_NONE;
 }
 
 void CHGruntOp4Torch::SpeakSentence( void )
 {
-	if ( m_iSentence == -1 || !FOkToSpeak() )
+	if ( m_iSentence == TORCH_SENT_NONE || !FOkToSpeak() )
 		return;
 
 	SENTENCEG_PlayRndSz( edict(), g_TorchSentences[m_iSentence], 1, ATTN_NORM, 0, m_voicePitch );
@@ -1048,13 +1060,13 @@ void CHGruntOp4Torch::DeathSound( void )
 	switch ( RANDOM_LONG( 0, 2 ) )
 	{
 		case 0:
-			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death1.wav", 1, ATTN_IDLE, 0, 100 );
+			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death1.wav", 1, ATTN_IDLE, 0, PITCH_NORM );
 			break;
 		case 1:
-			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death2.wav", 1, ATTN_IDLE, 0, 100 );
+			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death2.wav", 1, ATTN_IDLE, 0, PITCH_NORM );
 			break;
 		case 2:
-			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death3.wav", 1, ATTN_IDLE, 0, 100 );
+			EMIT_SOUND_DYN( edict(), CHAN_VOICE, "fgrunt/death3.wav", 1, ATTN_IDLE, 0, PITCH_NORM );
 			break;
 	}
 }
@@ -1141,7 +1153,7 @@ void CHGruntOp4Torch::HandleAnimEvent( MonsterEvent_t *event )
 			if ( NoFriendlyFire() || !m_hEnemy || !m_hEnemy->IsAlive() )
 			{
 				Shoot();
-				EMIT_SOUND_DYN( edict(), CHAN_WEAPON, "otis/ot_attack.wav", 1, ATTN_NORM, 0, 100 );
+				EMIT_SOUND_DYN( edict(), CHAN_WEAPON, "otis/ot_attack.wav", 1, ATTN_NORM, 0, PITCH_NORM );
 
 				if ( FOkToSpeak() && m_hEnemy && m_hEnemy->IsAlive() )
 				{
@@ -1391,7 +1403,7 @@ Schedule_t *CHGruntOp4Torch::GetSchedule( void )
 	if ( !HasMemory( bits_MEMORY_SUSPICIOUS ) )
 		m_iPlayerDamage = 0;
 
-	m_iSentence = -1;
+	m_iSentence = TORCH_SENT_NONE;
 
 	if ( pev->movetype == MOVETYPE_FLY && m_MonsterState != MONSTERSTATE_PRONE )
 	{
@@ -1488,7 +1500,7 @@ Schedule_t *CHGruntOp4Torch::GetSchedule( void )
 				return GetScheduleOfType( SCHED_SMALL_FLINCH );
 
 			if ( FOkToSpeak() )
-				m_iSentence = 3;
+				m_iSentence = TORCH_SENT_COVER;
 
 			return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
 		}
@@ -1528,7 +1540,7 @@ Schedule_t *CHGruntOp4Torch::GetSchedule( void )
 			if ( OccupySlot( bits_SLOTS_HGRUNT_ENGAGE ) )
 			{
 				if ( FOkToSpeak() )
-					m_iSentence = 5;
+					m_iSentence = TORCH_SENT_CHARGE;
 
 				return GetScheduleOfType( SCHED_TORCH_ESTABLISH_LINE_OF_FIRE );
 			}
@@ -1545,7 +1557,7 @@ Schedule_t *CHGruntOp4Torch::GetSchedule( void )
 
 	if ( HasConditions( bits_COND_SEE_ENEMY ) && !HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 	{
-		m_iSentence = 6;
+		m_iSentence = TORCH_SENT_TAUNT;
 		return GetScheduleOfType( SCHED_TORCH_ESTABLISH_LINE_OF_FIRE );
 	}
 
@@ -1608,7 +1620,7 @@ void CHGruntOp4Torch::ToggleTorch( int active )
 		beam->SetBrightness( 255 );
 		beam->SetNoise( 5 );
 		beam->SetWidth( 8 );
-		beam->SetFlags( 0x80 );
+		beam->SetFlags( BEAM_FSHADEOUT );
 		m_fGunHolstered = true;
 		m_fTorchActive = true;
 	}

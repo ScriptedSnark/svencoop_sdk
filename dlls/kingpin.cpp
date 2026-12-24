@@ -425,7 +425,7 @@ void CKingpin::TraceAttack( entvars_t *attacker, float damage, Vector direction,
 {
 	if ( m_fShieldEnabled )
 	{
-		trace->iHitgroup = 0;
+		trace->iHitgroup = HITGROUP_GENERIC;
 		Vector position = trace->vecEndPos - direction * m_flShieldCharge * 0.0625f;
 
 		MESSAGE_BEGIN( MSG_PVS, gmsgShieldRic, position );
@@ -1287,7 +1287,7 @@ void CKingpinPlasmaBall::Spawn( void )
 	WRITE_BYTE( 255 );
 	MESSAGE_END();
 
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "kingpin/kingpin_seeker_amb.wav", 1, 0.5f, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "kingpin/kingpin_seeker_amb.wav", 1, 0.5f, 0, PITCH_NORM );
 }
 
 void CKingpinPlasmaBall::Die( void )

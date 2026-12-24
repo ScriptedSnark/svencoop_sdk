@@ -1067,18 +1067,18 @@ void CVoltigore::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 {
 	switch ( ptr->iHitgroup )
 	{
-		case 0:
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-		case 6:
-		case 7:
+		case HITGROUP_GENERIC:
+		case HITGROUP_CHEST:
+		case HITGROUP_STOMACH:
+		case HITGROUP_LEFTARM:
+		case HITGROUP_RIGHTARM:
+		case HITGROUP_LEFTLEG:
+		case HITGROUP_RIGHTLEG:
 			if ( bitsDamageType & ( DMG_BULLET | DMG_SLASH | DMG_BLAST ) )
 				flDamage *= 0.45;
 
 			break;
-		case 1:
+		case HITGROUP_HEAD:
 		case 10:
 			flDamage *= 0.5f;
 			break;

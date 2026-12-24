@@ -60,6 +60,19 @@ const char *g_HWGruntSentences[] = {
 	"HG_THROW", "HG_CHARGE", "HG_TAUNT", "HG_FLOF"
 };
 
+enum
+{
+	HWGRUNT_SENT_NONE = -1,
+	HWGRUNT_SENT_GREN = 0,
+	HWGRUNT_SENT_ALERT,
+	HWGRUNT_SENT_MONSTER,
+	HWGRUNT_SENT_COVER,
+	HWGRUNT_SENT_THROW,
+	HWGRUNT_SENT_CHARGE,
+	HWGRUNT_SENT_TAUNT,
+	HWGRUNT_SENT_FLOF
+};
+
 Task_t tlHWGruntRangeAttack1[] = {
 	{ TASK_STOP_MOVING, 0 },
 	{ TASK_FACE_IDEAL, 0 },
@@ -447,7 +460,7 @@ int CHWGrunt::IgnoreConditions( void )
 
 void CHWGrunt::RunAI( void )
 {
-	if ( pev->waterlevel == 3 && gpGlobals->time > pev->pain_finished )
+	if ( pev->waterlevel == WATERLEVEL_HEAD && gpGlobals->time > pev->pain_finished )
 	{
 		TakeDamage( VARS( ENT( 0 ) ), VARS( ENT( 0 ) ), 10, DMG_DROWN );
 		pev->pain_finished = gpGlobals->time + 1;
@@ -467,12 +480,12 @@ bool CHWGrunt::FOkToSpeak( void )
 void CHWGrunt::JustSpoke( void )
 {
 	CTalkMonster::g_talkWaitTime = gpGlobals->time + RANDOM_FLOAT( 1.5f, 2.0f );
-	m_iSentence = -1;
+	m_iSentence = HWGRUNT_SENT_NONE;
 }
 
 void CHWGrunt::SpeakSentence( void )
 {
-	if ( m_iSentence == -1 || !IsAlive() || !( CTalkMonster::g_talkWaitTime <= gpGlobals->time )
+	if ( m_iSentence == HWGRUNT_SENT_NONE || !IsAlive() || !( CTalkMonster::g_talkWaitTime <= gpGlobals->time )
 		|| ( ( pev->spawnflags & SF_MONSTER_GAG ) && m_MonsterState != MONSTERSTATE_COMBAT ) )
 		return;
 
@@ -649,7 +662,7 @@ BOOL CHWGrunt::CheckRangeAttack1( float dot, float distance )
 
 	if ( m_iArmedWeapon == HWGRUNT_ARMED_MINIGUN )
 	{
-		if ( pev->waterlevel != 3 && m_flNextShot <= gpGlobals->time && distance <= 2048 && NoFriendlyFire() )
+		if ( pev->waterlevel != WATERLEVEL_HEAD && m_flNextShot <= gpGlobals->time && distance <= 2048 && NoFriendlyFire() )
 			return CheckMinigunAttack( HWGruntEntity( m_hEnemy.m_Handle ) );
 
 		return FALSE;
@@ -1075,7 +1088,7 @@ bool CHWGrunt::UpdateShootTarget( bool grounded, CBaseEntity *&enemy, bool canFi
 
 	if ( !canFire )
 	{
-		m_iSentence = 7;
+		m_iSentence = HWGRUNT_SENT_FLOF;
 		SpeakSentence();
 	}
 
@@ -1181,7 +1194,7 @@ void CHWGrunt::ExecuteShootTask( void )
 				else if ( newEnemy != HWGruntEntity( m_hEnemy.m_Handle ) )
 				{
 					SetShootEnemy( newEnemy );
-					m_iSentence = 1;
+					m_iSentence = HWGRUNT_SENT_ALERT;
 					SpeakSentence();
 				}
 
@@ -1252,11 +1265,11 @@ void CHWGrunt::ExecuteShootTask( void )
 				if ( newEnemy && grounded )
 				{
 					if ( newEnemy == HWGruntEntity( m_hEnemy.m_Handle ) )
-						m_iSentence = 6;
+						m_iSentence = HWGRUNT_SENT_TAUNT;
 					else
 					{
 						PushEnemy( HWGruntEntity( m_hEnemy.m_Handle ), m_vecSuppressionTarget );
-						m_iSentence = 1;
+						m_iSentence = HWGRUNT_SENT_ALERT;
 						m_hEnemy = newEnemy;
 					}
 
@@ -1274,7 +1287,7 @@ void CHWGrunt::ExecuteShootTask( void )
 
 				if ( !newEnemy && enemy && CheckMinigunAttack( enemy ) )
 				{
-					m_iSentence = 6;
+					m_iSentence = HWGRUNT_SENT_TAUNT;
 					SpeakSentence();
 					m_vecEnemyLKP = HWGruntEntity( m_hEnemy.m_Handle )->BodyTarget( pev->origin );
 					m_vecSuppressionTarget = m_vecEnemyLKP;
@@ -1315,7 +1328,7 @@ void CHWGrunt::ExecuteShootTask( void )
 					if ( newEnemy != HWGruntEntity( m_hEnemy.m_Handle ) )
 					{
 						SetShootEnemy( newEnemy );
-						m_iSentence = 1;
+						m_iSentence = HWGRUNT_SENT_ALERT;
 						SpeakSentence();
 					}
 
@@ -1422,7 +1435,7 @@ void CHWGrunt::Shoot( Vector target )
 		Vector velocity = gpGlobals->v_right * RANDOM_FLOAT( 40, 90 ) + gpGlobals->v_up * RANDOM_FLOAT( 75, 200 )
 			+ gpGlobals->v_forward * RANDOM_FLOAT( -40, 40 );
 
-		EjectBrass( shellOrigin, velocity, pev->angles.y, m_iBrassShell, 1 );
+		EjectBrass( shellOrigin, velocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL );
 	}
 }
 

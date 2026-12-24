@@ -116,7 +116,7 @@ BOOL HumanCheckRangeAttack2( T *monster, bool moving )
 	if ( gpGlobals->time < monster->m_flNextGrenadeCheck )
 		return monster->m_fThrowGrenade;
 
-	if ( !( enemy->pev->flags & FL_ONGROUND ) && enemy->pev->waterlevel == 0 && monster->m_vecEnemyLKP.z > pev->absmax.z )
+	if ( !( enemy->pev->flags & FL_ONGROUND ) && enemy->pev->waterlevel == WATERLEVEL_DRY && monster->m_vecEnemyLKP.z > pev->absmax.z )
 	{
 		monster->m_fThrowGrenade = FALSE;
 		return FALSE;
@@ -3188,7 +3188,7 @@ void CHGruntOp4::DeathSound( void )
 {
 	static const char *sounds[] = { "fgrunt/death1.wav", "fgrunt/death2.wav", "fgrunt/death3.wav" };
 
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 1, ATTN_IDLE, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 1, ATTN_IDLE, 0, PITCH_NORM );
 }
 
 void CHGruntOp4::TalkInit( void )
@@ -4483,7 +4483,7 @@ void CHGruntOp4Medic::DeathSound( void )
 {
 	static const char *sounds[] = { "fgrunt/death1.wav", "fgrunt/death2.wav", "fgrunt/death3.wav" };
 
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 1, ATTN_IDLE, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 1, ATTN_IDLE, 0, PITCH_NORM );
 }
 
 void CHGruntOp4Medic::TalkInit( void )
@@ -4954,7 +4954,7 @@ void CMassn::HandleAnimEvent( MonsterEvent_t *event )
 
 			static const char *sounds[] = { "weapons/cbar_hitbod1.wav", "weapons/cbar_hitbod2.wav", "weapons/cbar_hitbod3.wav" };
 
-			EMIT_SOUND( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 0.9f, 2 );
+			EMIT_SOUND( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 0.9f, ATTN_IDLE );
 			HumanKickHit( this, target, -84 );
 			break;
 		}
@@ -5258,7 +5258,7 @@ void CMassn::RunTask( Task_t *task )
 	switch ( task->iTask )
 	{
 		case TASK_DIE:
-			if ( pev->sequence == LookupSequence( "repel_die" ) && pev->waterlevel < 1 && pev->movetype == MOVETYPE_FLY
+			if ( pev->sequence == LookupSequence( "repel_die" ) && pev->waterlevel < WATERLEVEL_FEET && pev->movetype == MOVETYPE_FLY
 				 && pev->deadflag == DEAD_DYING )
 			{
 				bool landed = ( pev->flags & FL_ONGROUND ) || pev->velocity.z > 0 || pev->groundentity;
@@ -5614,7 +5614,7 @@ void CMassn::DeathSound( void )
 {
 	static const char *sounds[] = { "hgrunt/gr_die1.wav", "hgrunt/gr_die2.wav", "hgrunt/gr_die3.wav" };
 
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 0.9f, ATTN_IDLE, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sounds[RANDOM_LONG( 0, 2 )], 0.9f, ATTN_IDLE, 0, PITCH_NORM );
 }
 
 int CMassn::IRelationship( CBaseEntity *target, bool ignoreNoTarget )

@@ -38,7 +38,6 @@
 
 extern bool PM_HACK_GetBarnacleParalyze( void );
 
-#define SF_ITEM_TOUCH_ONLY		128
 #define WEAPON_STATE_AKIMBO	4
 
 extern CGraph	WorldGraph;
@@ -761,7 +760,7 @@ void CBasePlayerItem::OnCreate( void )
 
 	m_vecMinHullSize = Vector( -0.9f, -0.9f, 0 );
 	m_vecMaxHullSize = Vector( 0.9f, 0.9f, 1.9f );
-	m_iBounceMaterial = 5;
+	m_iBounceMaterial = BOUNCE_MATERIAL_WEAPON;
 }
 
 void CBasePlayerWeapon::OnCreate( void )
@@ -884,7 +883,7 @@ bool CBasePlayerItem::CanCollect( CBaseEntity *other, COLLECT_TYPE collectType )
 
 	CBasePlayer *owner = GetPickupOwner( pev->owner );
 
-	if ( owner && m_dropType == 2 && m_flCreationTime + 30 > gpGlobals->time && owner != player )
+	if ( owner && m_dropType == DROP_PLAYER_DEATH && m_flCreationTime + 30 > gpGlobals->time && owner != player )
 	{
 		if ( !owner->IsGibbed() )
 			return false;
@@ -1158,7 +1157,7 @@ bool CBasePlayerWeapon::AddDuplicate( CBasePlayerItem *pOriginal ) {
 	if ( !pOriginal )
 		return FALSE;
 
-	if ( ( pev->spawnflags & SF_CREATEDWEAPON ) && m_dropType != 0 && m_dropType != 3 )
+	if ( ( pev->spawnflags & SF_CREATEDWEAPON ) && m_dropType != DROP_DEFAULT && m_dropType != DROP_NPC_DEATH )
 	{
 		if ( !( iFlags() & ITEM_FLAG_EXHAUSTIBLE ) || !pOriginal->CanHaveDuplicates() )
 			return FALSE;
@@ -1311,7 +1310,7 @@ int CBasePlayerWeapon :: AddPrimaryAmmo( int iCount, char *szName, int iMaxClip,
 
 	if ( iMaxClip < 1 )
 		m_iClip = WEAPON_NOCLIP;
-	else if ( m_iClip == 0 && m_dropType != 1 && m_dropType != 2 )
+	else if ( m_iClip == 0 && m_dropType != DROP_PLAYER_CMD && m_dropType != DROP_PLAYER_DEATH )
 	{
 		clipGiven = V_min( iCount, iMaxClip );
 		m_iClip = clipGiven;
@@ -1592,7 +1591,7 @@ void CBasePlayerAmmo::OnCreate( void )
 
 	m_vecMinHullSize = Vector( -15.9f, -15.9f, 0 );
 	m_vecMaxHullSize = Vector( 15.9f, 15.9f, 15.9f );
-	m_iBounceMaterial = 5;
+	m_iBounceMaterial = BOUNCE_MATERIAL_WEAPON;
 	m_RespawnDelay.OnCreate( "mp_ammo_respawndelay" );
 }
 
@@ -1740,7 +1739,7 @@ void CWeaponBox::OnCreate( void )
 
 	m_vecMinHullSize = Vector( -16, -16, 0 );
 	m_vecMaxHullSize = Vector( 16, 16, 16 );
-	m_iBounceMaterial = 5;
+	m_iBounceMaterial = BOUNCE_MATERIAL_WEAPON;
 }
 
 void CWeaponBox::Spawn( void )
@@ -1826,7 +1825,7 @@ bool CWeaponBox::CanCollect( CBaseEntity *other, COLLECT_TYPE collectType )
 
 	CBasePlayer *owner = GetPickupOwner( pev->owner );
 
-	if ( owner && m_dropType == 2 && m_flCreationTime + 30 > gpGlobals->time
+	if ( owner && m_dropType == DROP_PLAYER_DEATH && m_flCreationTime + 30 > gpGlobals->time
 	     && owner != player && !owner->IsGibbed() )
 		return false;
 

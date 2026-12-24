@@ -84,6 +84,18 @@ const char *g_RobotGruntSentences[] = {
 	"RB_THROW", "RB_CHARGE", "RB_TAUNT"
 };
 
+enum
+{
+	RGRUNT_SENT_NONE = -1,
+	RGRUNT_SENT_GREN = 0,
+	RGRUNT_SENT_ALERT,
+	RGRUNT_SENT_MONSTER,
+	RGRUNT_SENT_COVER,
+	RGRUNT_SENT_THROW,
+	RGRUNT_SENT_CHARGE,
+	RGRUNT_SENT_TAUNT
+};
+
 Vector RobotShellVelocity( void )
 {
 	return gpGlobals->v_right * RANDOM_FLOAT( 40, 90 ) + gpGlobals->v_up * RANDOM_FLOAT( 75, 200 )
@@ -810,7 +822,7 @@ void CRobotGrunt::Spawn( void )
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_flNextGrenadeCheck = gpGlobals->time + 1;
 	m_flNextPainTime = gpGlobals->time;
-	m_iSentence = -1;
+	m_iSentence = RGRUNT_SENT_NONE;
 	m_flSparkTime = gpGlobals->time + 1;
 	m_afCapability = bits_CAP_SQUAD | bits_CAP_TURN_HEAD | bits_CAP_DOORS_GROUP;
 	m_fEnemyEluded = false;
@@ -926,12 +938,12 @@ void CRobotGrunt::PainSound( void )
 
 void CRobotGrunt::UseSound( void )
 {
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "buttons/button3.wav", 1, ATTN_NORM, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "buttons/button3.wav", 1, ATTN_NORM, 0, PITCH_NORM );
 }
 
 void CRobotGrunt::UnUseSound( void )
 {
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "buttons/button2.wav", 1, ATTN_NORM, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, "buttons/button2.wav", 1, ATTN_NORM, 0, PITCH_NORM );
 }
 
 BOOL CRobotGrunt::CheckRangeAttack1Rocket( float distance, CBaseEntity *enemy )
@@ -1012,7 +1024,7 @@ BOOL CRobotGrunt::CheckRangeAttack2( float dot, float distance )
 
 	CBaseEntity *enemy = m_hEnemy;
 
-	if ( !( enemy->pev->flags & FL_ONGROUND ) && enemy->pev->waterlevel == 0 && m_vecEnemyLKP.z > pev->absmax.z )
+	if ( !( enemy->pev->flags & FL_ONGROUND ) && enemy->pev->waterlevel == WATERLEVEL_DRY && m_vecEnemyLKP.z > pev->absmax.z )
 	{
 		m_fThrowGrenade = false;
 		return FALSE;
@@ -1212,12 +1224,12 @@ BOOL CRobotGrunt::FOkToSpeak( void )
 void CRobotGrunt::JustSpoke( void )
 {
 	CTalkMonster::g_talkWaitTime = gpGlobals->time + RANDOM_FLOAT( 1.5f, 2 );
-	m_iSentence = -1;
+	m_iSentence = RGRUNT_SENT_NONE;
 }
 
 void CRobotGrunt::SpeakSentence( void )
 {
-	if ( m_iSentence == -1 || !FOkToSpeak() )
+	if ( m_iSentence == RGRUNT_SENT_NONE || !FOkToSpeak() )
 		return;
 
 	SENTENCEG_PlayRndSz( edict(), g_RobotGruntSentences[m_iSentence], 1, ATTN_NORM, 0, m_voicePitch );
@@ -1729,7 +1741,7 @@ Schedule_t *CRobotGrunt::GetScheduleOfType( int type )
 
 Schedule_t *CRobotGrunt::GetSchedule( void )
 {
-	m_iSentence = -1;
+	m_iSentence = RGRUNT_SENT_NONE;
 	KillLaserSpot();
 
 	if ( pev->movetype == MOVETYPE_FLY && m_MonsterState != MONSTERSTATE_PRONE )
@@ -1812,7 +1824,7 @@ Schedule_t *CRobotGrunt::GetSchedule( void )
 				return GetScheduleOfType( SCHED_SMALL_FLINCH );
 
 			if ( FOkToSpeak() )
-				m_iSentence = 3;
+				m_iSentence = RGRUNT_SENT_COVER;
 
 			return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
 		}
@@ -1858,7 +1870,7 @@ Schedule_t *CRobotGrunt::GetSchedule( void )
 			if ( OccupySlot( bits_SLOTS_HGRUNT_ENGAGE ) )
 			{
 				if ( FOkToSpeak() )
-					m_iSentence = 5;
+					m_iSentence = RGRUNT_SENT_CHARGE;
 
 				return GetScheduleOfType( SCHED_RGRUNT_ESTABLISH_LINE_OF_FIRE );
 			}
@@ -1871,7 +1883,7 @@ Schedule_t *CRobotGrunt::GetSchedule( void )
 
 	if ( HasConditions( bits_COND_SEE_ENEMY ) && !HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 	{
-		m_iSentence = 6;
+		m_iSentence = RGRUNT_SENT_TAUNT;
 		return GetScheduleOfType( SCHED_RGRUNT_ESTABLISH_LINE_OF_FIRE );
 	}
 
@@ -2092,7 +2104,7 @@ int CRobotGrunt::TakeDamage( entvars_t *inflictor, entvars_t *attacker, float da
 	TraceResult trace = UTIL_GetGlobalTrace();
 
 	// This OR applies the armor path to every hit group
-	if ( trace.iHitgroup != 1 || trace.iHitgroup != 10 )
+	if ( trace.iHitgroup != HITGROUP_HEAD || trace.iHitgroup != 10 )
 	{
 		if ( damageType & ( DMG_BULLET | DMG_CLUB | DMG_SNIPER ) )
 		{
@@ -2157,7 +2169,7 @@ void CRobotGrunt::DeathSound( void )
 
 	const char *sound = RANDOM_LONG( 0, 1 ) ? "turret/tu_die2.wav" : "turret/tu_die.wav";
 
-	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sound, 1, 0.5f, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_VOICE, sound, 1, 0.5f, 0, PITCH_NORM );
 	UTIL_SetSize( pev, Vector( -4, -4, 0 ), Vector( 4, 4, 1 ) );
 	BecomeDead( 0 );
 	SetThink( &CRobotGrunt::RobotDeathThink );
@@ -2204,7 +2216,7 @@ void CRobotGrunt::BreakRobot( const Vector &position, const Vector &sparkPositio
 	WRITE_BYTE( BREAK_METAL );
 	MESSAGE_END();
 
-	EMIT_SOUND_DYN( edict(), CHAN_BODY, "debris/beamstart14.wav", 1, ATTN_NORM, 0, 100 );
+	EMIT_SOUND_DYN( edict(), CHAN_BODY, "debris/beamstart14.wav", 1, ATTN_NORM, 0, PITCH_NORM );
 	SetThink( &CBaseEntity::SUB_Remove );
 	pev->nextthink = gpGlobals->time;
 

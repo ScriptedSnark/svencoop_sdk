@@ -63,6 +63,18 @@ static const char *shockSentences[] = {
 	"ST_TAUNT"
 };
 
+enum
+{
+	SHOCKTROOPER_SENT_NONE = -1,
+	SHOCKTROOPER_SENT_GREN = 0,
+	SHOCKTROOPER_SENT_ALERT,
+	SHOCKTROOPER_SENT_MONSTER,
+	SHOCKTROOPER_SENT_COVER,
+	SHOCKTROOPER_SENT_THROW,
+	SHOCKTROOPER_SENT_CHARGE,
+	SHOCKTROOPER_SENT_TAUNT
+};
+
 LINK_ENTITY_TO_CLASS( monster_shocktrooper, CShocktrooper );
 
 TYPEDESCRIPTION CShocktrooper::m_SaveData[] = {
@@ -104,7 +116,7 @@ void CShocktrooper::Spawn( void )
 	m_MonsterState = MONSTERSTATE_NONE;
 	m_flNextGrenadeCheck = gpGlobals->time + 1.0f;
 	m_flNextPainTime = gpGlobals->time;
-	m_iSentence = -1;
+	m_iSentence = SHOCKTROOPER_SENT_NONE;
 	m_afCapability = bits_CAP_SQUAD | bits_CAP_TURN_HEAD | bits_CAP_DOORS_GROUP | bits_CAP_USE_TANK;
 	m_fEnemyEluded = FALSE;
 	m_fFirstEncounter = true;
@@ -285,7 +297,7 @@ BOOL CShocktrooper::CheckRangeAttack2( float dot, float distance )
 	if ( m_flNextGrenadeCheck > gpGlobals->time )
 		return m_fThrowGrenade;
 
-	if ( !( m_hEnemy->pev->flags & FL_ONGROUND ) && m_hEnemy->pev->waterlevel == 0 && m_vecEnemyLKP.z > pev->origin.z + 72.0f )
+	if ( !( m_hEnemy->pev->flags & FL_ONGROUND ) && m_hEnemy->pev->waterlevel == WATERLEVEL_DRY && m_vecEnemyLKP.z > pev->origin.z + 72.0f )
 	{
 		m_fThrowGrenade = false;
 		return FALSE;
@@ -678,12 +690,12 @@ BOOL CShocktrooper::FOkToSpeak( void )
 void CShocktrooper::JustSpoke( void )
 {
 	CTalkMonster::g_talkWaitTime = gpGlobals->time + RANDOM_FLOAT( 1.5, 2.0 );
-	m_iSentence = -1;
+	m_iSentence = SHOCKTROOPER_SENT_NONE;
 }
 
 void CShocktrooper::SpeakSentence( void )
 {
-	if ( m_iSentence != -1 && FOkToSpeak() )
+	if ( m_iSentence != SHOCKTROOPER_SENT_NONE && FOkToSpeak() )
 	{
 		SENTENCEG_PlayRndSz( edict(), shockSentences[m_iSentence], 0.9f, 0.8f, 0, m_voicePitch );
 		JustSpoke();
@@ -1190,7 +1202,7 @@ IMPLEMENT_CUSTOM_SCHEDULES( CShocktrooper, CSquadMonster );
 
 Schedule_t *CShocktrooper::GetSchedule( void )
 {
-	m_iSentence = -1;
+	m_iSentence = SHOCKTROOPER_SENT_NONE;
 
 	if ( HasConditions( bits_COND_HEAR_SOUND ) )
 	{
@@ -1261,7 +1273,7 @@ Schedule_t *CShocktrooper::GetSchedule( void )
 			if ( FOkToSpeak() )
 			{
 				SENTENCEG_PlayRndSz( edict(), "ST_COVER", 0.9f, 0.8f, 0, m_voicePitch );
-				m_iSentence = 3;
+				m_iSentence = SHOCKTROOPER_SENT_COVER;
 				JustSpoke();
 			}
 
@@ -1306,7 +1318,7 @@ Schedule_t *CShocktrooper::GetSchedule( void )
 				if ( FOkToSpeak() )
 				{
 					SENTENCEG_PlayRndSz( edict(), "ST_CHARGE", 0.9f, 0.8f, 0, m_voicePitch );
-					m_iSentence = 5;
+					m_iSentence = SHOCKTROOPER_SENT_CHARGE;
 					JustSpoke();
 				}
 
@@ -1325,7 +1337,7 @@ Schedule_t *CShocktrooper::GetSchedule( void )
 
 	if ( HasConditions( bits_COND_SEE_ENEMY ) && !HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 	{
-		m_iSentence = 6;
+		m_iSentence = SHOCKTROOPER_SENT_TAUNT;
 		return GetScheduleOfType( SCHED_SHOCK_ESTABLISH_LINE_OF_FIRE );
 	}
 
