@@ -468,7 +468,11 @@ public:
 	float			m_flCustomDmg;				// Per-entity weapon damage
 	bool			m_fIsAkimbo;				// Weapon is in 'akimbo' mode
 	bool			m_fInZoom;					// Weapon is zoomed in
-	int				m_iSpecialState;
+	union
+	{
+		int			m_iSpecialState;
+		int			m_iGrenadeReloadAnim;
+	};
 	float			m_flNextBurstRound;			// When the next burst round is to be fired
 	unsigned short	m_usBurstFire;
 
@@ -789,6 +793,8 @@ public:
 
 	bool	UseDecrement( void ) { return true; }
 
+	int				m_iUnused;		// never read or written
+	unsigned short	m_usUnused;		// never read or written
 	unsigned short	m_usFirePython;
 };
 
@@ -819,6 +825,7 @@ public:
 
 	bool	UseDecrement( void ) { return true; }
 
+	float			m_flNextAnimTime;
 	int				m_iShell;
 	int				m_iSecondaryAmmoCarried;
 	unsigned short	m_usMP5;
