@@ -758,6 +758,8 @@ public:
 	bool UseDecrement( void ) { return true; }
 
 private:
+	int            m_iUnused;		// never read or written
+	unsigned short m_usUnused;		// never read or written
 	unsigned short m_usFirePython;
 };
 
