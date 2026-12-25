@@ -227,25 +227,6 @@ void FreeInventoryItem(clientinventory_s *item)
 	delete item;
 }
 
-CInventoryPanel::~CInventoryPanel()
-{
-	while (m_pItems)
-	{
-		clientinventory_s *item = m_pItems;
-
-		m_pItems = item->next;
-		FreeInventoryItem(item);
-	}
-
-	for (int i = 0; i < m_iItems; i++)
-	{
-		m_pButtons[i]->setParent(NULL);
-		delete m_pButtons[i];
-	}
-
-	free(m_pButtons);
-}
-
 bool CInventoryPanel::HasItem(const clientinventory_s *item) const
 {
 	for (clientinventory_s *current = m_pItems; current; current = current->next)
