@@ -320,11 +320,9 @@ void CHud::MsgFunc_PrtlUpdt(const char *pszName, int iSize, void *pbuf)
 	bool noPlanes = false;
 	bool shootThrough = true;
 
-	for (int i = 0; i < 3; i++)
-		origin[i] = READ_LONG() / 8.0f;
+	READ_VECTOR(origin);
 
-	for (int i = 0; i < 3; i++)
-		angles[i] = READ_LONG() / 8.0f;
+	READ_VECTOR(angles);
 
 	unsigned char mode = READ_BYTE();
 	unsigned char textureMode = READ_BYTE();
@@ -340,11 +338,9 @@ void CHud::MsgFunc_PrtlUpdt(const char *pszName, int iSize, void *pbuf)
 		{
 			sourceEntityIndex = READ_LONG();
 
-			for (int i = 0; i < 3; i++)
-				sourceOrigin[i] = READ_LONG() / 8.0f;
+			READ_VECTOR(sourceOrigin);
 
-			for (int i = 0; i < 3; i++)
-				sourceAngles[i] = READ_CHAR() * (360.0f / 256);
+			READ_ANGLES(sourceAngles);
 		}
 
 		if (mode == 1)
