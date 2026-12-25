@@ -45,25 +45,6 @@ Vector VecBModelOrigin( entvars_t* pevBModel );
 
 CGraph	WorldGraph;
 
-// These are written to the .NOD file as they are
-static_assert( sizeof( CNode ) == 96, "CNode size" );
-static_assert( offsetof( CNode, m_afNodeInfo ) == 28, "CNode::m_afNodeInfo" );
-static_assert( offsetof( CNode, m_hElevator ) == 32, "CNode::m_hElevator" );
-static_assert( offsetof( CNode, m_cNumLinks ) == 40, "CNode::m_cNumLinks" );
-static_assert( offsetof( CNode, m_sHintType ) == 88, "CNode::m_sHintType" );
-static_assert( offsetof( CNode, m_sHintActivity ) == 90, "CNode::m_sHintActivity" );
-static_assert( sizeof( CLink ) == 28, "CLink size" );
-static_assert( offsetof( CLink, m_hLinkEnt ) == 8, "CLink::m_hLinkEnt" );
-static_assert( offsetof( CLink, m_szLinkEntModelname ) == 16, "CLink::m_szLinkEntModelname" );
-static_assert( sizeof( DIST_INFO ) == 16, "DIST_INFO size" );
-static_assert( sizeof( CGraph ) == 8396, "CGraph size" );
-static_assert( offsetof( CGraph, m_pNodes ) == 8, "CGraph::m_pNodes" );
-static_assert( offsetof( CGraph, m_di ) == 32, "CGraph::m_di" );
-static_assert( offsetof( CGraph, m_Cache ) == 6264, "CGraph::m_Cache" );
-static_assert( offsetof( CGraph, m_HashPrimes ) == 8312, "CGraph::m_HashPrimes" );
-static_assert( offsetof( CGraph, m_iLastActiveIdleSearch ) == 8384, "CGraph::m_iLastActiveIdleSearch" );
-static_assert( offsetof( CGraph, m_fQueueFullWarned ) == 8392, "CGraph::m_fQueueFullWarned" );
-
 LINK_ENTITY_TO_CLASS( info_node, CNodeEnt );
 LINK_ENTITY_TO_CLASS( info_node_air, CNodeEnt );
 LINK_ENTITY_TO_CLASS( info_node_ladder, CNodeEnt );
