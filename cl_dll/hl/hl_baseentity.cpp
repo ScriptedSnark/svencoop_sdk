@@ -43,7 +43,12 @@ void EMIT_SOUND_DYN( edict_t *entity, int channel, const char *sample, float vol
 int AllocStringLocal( const char *text ) { return 0; }
 
 // CBaseEntity Stubs
-CBaseEntity::CBaseEntity() { }
+CBaseEntity::CBaseEntity()
+	: m_hGoalEnt(), m_pLink(), m_pSightLink(), m_hHealer()
+{
+	m_vecLastOrigin = Vector( 0, 0, 0 );
+	m_vecOriginalRenderColor = Vector( 0, 0, 0 );
+}
 CBaseEntity::~CBaseEntity() { }
 bool CBaseEntity::SetupModel( void ) { return false; }
 void CBaseEntity::OnCreate( void ) { }
@@ -413,7 +418,7 @@ float CBasePlayer::TimeToStartNextVote() { return 0.0f; }
 void CBasePlayer::ResetView( void ) { }
 bool CBasePlayer::LogPlayerStats( void ) { return true; }
 
-CToEntityCollision::CToEntityCollision() : m_flNotSolidUntil( 0 ) { }
+CToEntityCollision::CToEntityCollision() { }
 CBaseEntity *CToEntityCollision::GetEnt( void ) { return NULL; }
 CToPlayerCollisions::CToPlayerCollisions() { }
 CToPlayerCollisions::~CToPlayerCollisions() { }
