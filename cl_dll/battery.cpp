@@ -106,10 +106,10 @@ int CHudBattery::Draw(float flTime)
 	int healthWidth = gHUD.m_Health.GetWidth() + gHUD.GetSpaceWidth();
 	int x = gHUD.GetWidth() / 6;
 
-	if (x > 240)
-		x = 240;
+	if (x < healthWidth)
+		x = healthWidth;
 	else
-		x = V_max(x, healthWidth);
+		x = V_min(x, 240);
 
 	x += gHUD.GetBorderSize();
 	gHUD.DrawSprite(x, y - offset, m_hSprite1, m_prc1, r, g, b, 0, SPR_ADDITIVE);
